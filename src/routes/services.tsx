@@ -1,12 +1,10 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { ServicesPage } from "@/features/services/ServicesPage";
-import { defaultSearch, validateServicesSearch } from "@/features/services/searchSchema";
+import { defaultSearch, validateServicesSearch, type ServicesSearch } from "@/features/services/searchSchema";
 
 export const Route = createFileRoute("/services")({
   validateSearch: validateServicesSearch,
-  // Keep shared URLs clean: default filter/paging values never hit the address bar.
-  search: { middlewares: [stripSearchParams(defaultSearch)] },
   head: () => ({
     meta: [
       { title: "دليل الخدمات والعيادات والمتاجر في مصر | بحث بالموقع" },
@@ -26,6 +24,10 @@ export const Route = createFileRoute("/services")({
   }),
 
   component: ServicesRoute,
+  // Infer validated search before applying the default-value middleware.
+  search: {
+    middlewares: [(context) => stripSearchParams<ServicesSearch>(defaultSearch)(context)],
+  },
 });
 
 function ServicesRoute() {
